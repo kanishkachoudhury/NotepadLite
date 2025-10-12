@@ -1,0 +1,123 @@
+# Xcode
+## Build generated
+build/
+DerivedData/
+
+## User settings
+xcuserdata/
+*.xccheckout
+*.xcscmblueprint
+
+## Xcode workspace
+*.xcworkspace/xcuserdata/
+
+## Logs
+*.log
+
+# Swift Package Manager
+.swiftpm/
+Packages/
+.build/
+Package.pins
+Package.resolved
+
+# Swift Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+*.playgroundbook
+
+# CocoaPods
+Pods/
+*.xcworkspace
+!default.xcworkspace
+
+# Carthage
+Carthage/Build/
+Carthage/Checkouts/
+
+# Accio dependency management
+Dependencies/
+.accio/
+
+# Fastlane
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots
+fastlane/test_output
+fastlane/readme.md
+
+# Code coverage
+*.xccovreport
+*.xccovarchive
+
+# Archives
+*.xcarchive
+
+# Provisioning profiles
+*.mobileprovision
+*.provisionprofile
+
+# Certificates
+*.cer
+*.p12
+*.p8
+
+# Simulator devices
+Library/Developer/CoreSimulator/Devices/
+
+# macOS files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Files that might appear in the root of a volume
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+
+# Directories potentially created on remote AFP share
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+
+# SwiftPM Xcode integration
+.xcodeproj/project.xcworkspace/xcuserdata/
+
+# Xcode 13+ scheme management
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings
+
+# SPM Artifacts
+Artifacts/
+
+# Editor/Tooling
+*.swp
+*.swo
+*.orig
+*~
+
+# SwiftLint/Format caches
+.swiftlint_cache
+.swiftformat
+
+# Generated files
+*.generated.swift
+
+# Local environment files
+.env
+.env.*
+
+# Temporary files
+*.tmp
+*.temp
+test_revert.txt
+WARP.md
