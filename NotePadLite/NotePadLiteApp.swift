@@ -4,6 +4,7 @@ import UniformTypeIdentifiers
 
 @main
 struct NotePadLiteApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @StateObject private var docManager = DocumentManager()
     @Environment(\.openWindow) private var openWindow
     
@@ -15,6 +16,11 @@ struct NotePadLiteApp: App {
         WindowGroup {
             ContentView()
                 .environmentObject(docManager)
+                .onOpenURL { url in
+                    Task {
+                        await docManager.openDocument(url: url)
+                    }
+                }
         }
         .commands {
             // Replace the system File menu items completely

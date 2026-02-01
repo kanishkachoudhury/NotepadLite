@@ -28,8 +28,6 @@ struct AboutView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
 
-            Spacer(minLength: 8)
-
             Button("OK") {
                 // Close the About window
                 if let window = NSApp.keyWindow {
@@ -37,8 +35,9 @@ struct AboutView: View {
                 }
             }
             .keyboardShortcut(.defaultAction)
+            .padding(.top, 8)
         }
         .padding(20)
-        .frame(width: 320, height: 240)
+        .frame(width: 320)
     }
 }

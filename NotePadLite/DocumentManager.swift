@@ -109,8 +109,21 @@ final class DocumentManager: ObservableObject {
     // MARK: - Document actions
 
     func newDocument() {
-        let untitledCount = documents.filter { $0.title.starts(with: "Untitled") }.count
-        let name = untitledCount == 0 ? "Untitled" : "Untitled \(untitledCount + 1)"
+        let titles = Set(documents.map { $0.title })
+        
+        var name = "Untitled"
+        if titles.contains(name) {
+            var i = 2
+            while true {
+                let candidate = "Untitled \(i)"
+                if !titles.contains(candidate) {
+                    name = candidate
+                    break
+                }
+                i += 1
+            }
+        }
+        
         let doc = Document(title: name, content: "", fileURL: nil, isDirty: false)
 
         documents.append(doc)
@@ -286,8 +299,8 @@ final class DocumentManager: ObservableObject {
         } else {
             if selectedIndex >= documents.count {
                 selectedIndex = documents.count - 1
-            } else if selectedIndex >= index {
-                selectedIndex = max(0, selectedIndex - 1)
+            } else if selectedIndex > index {
+                selectedIndex -= 1
             }
         }
         persistSession()

@@ -40,7 +40,9 @@ struct Document: Identifiable, Codable, Equatable {
                 self._fileURL = FileURL(url: url, bookmarkData: bookmarkData)
             } catch {
                 print("Document.init(fileURL:): Failed to create bookmark: \(error)")
-                self._fileURL = nil
+                // Even if bookmark creation fails, store the URL without bookmark data
+                // This ensures the path still shows up in the UI
+                self._fileURL = FileURL(url: url, bookmarkData: Data())
             }
         }
     }
