@@ -29,52 +29,68 @@ struct ContentView: View {
     
     private var mainContent: some View {
         VStack(spacing: 0) {
-            VStack(alignment: .leading, spacing: 0) {
-                let documentsBinding = $docManager.documents
-                let selectedIndexBinding = $docManager.selectedIndex
-                let plusHoveredBinding = $plusHovered
-
-                // Tab bar extracted to reduce body complexity
+            VStack(spacing: 0) {
                 TabBar(
-                    documents: documentsBinding,
-                    selectedIndex: selectedIndexBinding,
-                    plusHovered: plusHoveredBinding,
+                    documents: $docManager.documents,
+                    selectedIndex: $docManager.selectedIndex,
+                    plusHovered: $plusHovered,
+                    onNewDocument: { docManager.newDocument() },
                     onCloseRequest: { index in
+                        guard docManager.documents.indices.contains(index) else { return }
                         if docManager.documents[index].isDirty {
                             tabToClose = index
                             showCloseAlert = true
                         } else {
                             docManager.closeDocument(at: index)
                         }
-                    },
-                    onPersist: { docManager.persistSession() }
-                )
-
-                Divider()
-
-                // Editor
-                Group {
-                    let currentIndex = docManager.selectedIndex
-                    if currentIndex < docManager.documents.count {
-                        NSTextViewWrapper(
-                            text: $docManager.documents[currentIndex].content,
-                            onTextChange: { _ in
-                                docManager.documents[currentIndex].isDirty = true
-                                docManager.persistSession()
-                            }
-                        )
-                        .id(docManager.documents[currentIndex].id)
-                        .padding(8)
-                        .frame(minWidth: 600, minHeight: 400)
                     }
-                }
-
+                )
                 if findManager.show {
                     FindReplaceBar(manager: findManager)
                     Divider()
                 }
             }
+
+            editorContent
+                .padding(8)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .background(Color(NSColor.textBackgroundColor))
+
             StatusBar(docManager: docManager)
+        }
+        .onChange(of: docManager.selectedIndex) { _, _ in
+            findManager.updateMatches()
+        }
+        .background(Color(NSColor.textBackgroundColor))
+    }
+
+    @ViewBuilder
+    private var editorContent: some View {
+        let currentIndex = docManager.selectedIndex
+        if docManager.documents.indices.contains(currentIndex) {
+            let document = docManager.documents[currentIndex]
+            let contentBinding = Binding<String>(
+                get: {
+                    docManager.documents.first(where: { $0.id == document.id })?.content ?? document.content
+                },
+                set: { newValue in
+                    guard let liveIndex = docManager.documents.firstIndex(where: { $0.id == document.id }) else {
+                        return
+                    }
+                    docManager.documents[liveIndex].content = newValue
+                }
+            )
+            LineNumberTextEditor(text: contentBinding) {
+                guard let liveIndex = docManager.documents.firstIndex(where: { $0.id == document.id }) else {
+                    return
+                }
+                docManager.documents[liveIndex].isDirty = true
+                docManager.persistSession()
+                findManager.updateMatches()
+            }
+            .id(document.id)
+        } else {
+            Color(NSColor.textBackgroundColor)
         }
     }
     
@@ -82,12 +98,12 @@ struct ContentView: View {
     private var closeTabAlertButtons: some View {
         Button("Cancel", role: .cancel) {}
         Button("Don't Save", role: .destructive) {
-            if let index = tabToClose {
+            if let index = tabToClose, docManager.documents.indices.contains(index) {
                 docManager.closeDocument(at: index)
             }
         }
         Button("Save") {
-            if let index = tabToClose {
+            if let index = tabToClose, docManager.documents.indices.contains(index) {
                 let doc = docManager.documents[index]
                 Task {
                     do {
@@ -126,51 +142,68 @@ private struct TabBar: View {
     @Binding var selectedIndex: Int
     @Binding var plusHovered: Bool
 
+    let onNewDocument: () -> Void
     let onCloseRequest: (Int) -> Void
-    let onPersist: () -> Void
 
     var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: -1) {
-                ForEach(documents.indices, id: \.self) { index in
-                    let doc = documents[index]
-                    TabItemView(
-                        title: doc.title + (doc.isDirty ? " •" : ""),
-                        isSelected: selectedIndex == index,
-                        onTap: { selectedIndex = index },
-                        onClose: { onCloseRequest(index) }
-                    )
-                }
+        ZStack(alignment: .bottom) {
+            Color(NSColor.windowBackgroundColor)
 
-                Button(action: addDocument) {
-                    Image(systemName: "plus")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .background(
-                            RoundedRectangle(cornerRadius: 6)
-                                .fill(plusHovered ? Color.gray.opacity(0.12) : Color.clear)
-                        )
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        ForEach(documents.indices, id: \.self) { index in
+                            let doc = documents[index]
+                            TabItemView(
+                                title: doc.title + (doc.isDirty ? " •" : ""),
+                                isSelected: selectedIndex == index,
+                                onTap: { selectedIndex = index },
+                                onClose: { onCloseRequest(index) }
+                            )
+                            .id(index)
+                        }
+
+                        Button(action: addDocument) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(.primary)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 7)
+                                .background(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .fill(plusHovered ? Color(NSColor.controlAccentColor).opacity(0.14) : Color(NSColor.controlBackgroundColor))
+                                )
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8)
+                                        .stroke(Color(NSColor.separatorColor), lineWidth: 1)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .focusable(false)
+                        .onHover { hovering in plusHovered = hovering }
+
+                        Color.clear
+                            .frame(width: 12, height: 1)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 6)
                 }
-                .buttonStyle(PlainButtonStyle())
-                .focusable(false)
-                .onHover { hovering in plusHovered = hovering }
+                .onAppear {
+                    proxy.scrollTo(selectedIndex, anchor: .center)
+                }
+                .onChange(of: selectedIndex) { _, newIndex in
+                    withAnimation(.easeOut(duration: 0.15)) {
+                        proxy.scrollTo(newIndex, anchor: .center)
+                    }
+                }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
+            Divider()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.bar)
+        .frame(maxWidth: .infinity, minHeight: 42, maxHeight: 42, alignment: .leading)
     }
 
     private func addDocument() {
-        let untitledCount = documents.filter { $0.title.starts(with: "Untitled") }.count
-        let newTitle = untitledCount == 0 ? "Untitled" : "Untitled \(untitledCount + 1)"
-        let newDoc = Document(title: newTitle)
-        documents.append(newDoc)
-        selectedIndex = documents.count - 1
-        onPersist()
+        onNewDocument()
     }
 }
 
@@ -230,26 +263,26 @@ struct TabItemView: View {
                 .padding(.vertical, 6)
                 .padding(.leading, 10)
 
-            // unobtrusive close icon; visible on hover or if you want selected visible change condition
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .imageScale(.small)
                     .frame(width: 14, height: 14)
             }
-            .buttonStyle(PlainButtonStyle())
+            .buttonStyle(.plain)
             .foregroundColor(isSelected ? .white : .secondary)
-            .opacity(isHovered ? 1 : 0)
+            .opacity(isHovered || isSelected ? 1 : 0.45)
             .padding(.trailing, 8)
             .focusable(false)
         }
         .frame(minWidth: 80, maxWidth: 200, alignment: .leading)
+        .fixedSize(horizontal: true, vertical: false)
         .background(
-            RoundedRectangle(cornerRadius: 6)
-                .fill(isSelected ? Color.accentColor : Color.clear)
+            RoundedRectangle(cornerRadius: 8)
+                .fill(isSelected ? Color.accentColor : Color(NSColor.controlBackgroundColor))
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 6)
-                .stroke(isHovered && !isSelected ? Color.gray.opacity(0.35) : Color.clear, lineWidth: 1)
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(isSelected ? Color.accentColor : Color(NSColor.separatorColor), lineWidth: 1)
         )
         .contentShape(Rectangle())
         .onTapGesture {
@@ -358,4 +391,3 @@ extension Notification.Name {
     static let appWillQuit = Notification.Name("appWillQuit")
     static let toggleFindBar = Notification.Name("toggleFindBar")
 }
-

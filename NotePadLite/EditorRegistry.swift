@@ -9,6 +9,7 @@ import Foundation
 import AppKit
 
 /// Lightweight protocol the editor exposes so search/replace logic can operate on it.
+@MainActor
 protocol EditorProxy: AnyObject {
     var text: String { get }
     func select(range: NSRange)
@@ -17,6 +18,7 @@ protocol EditorProxy: AnyObject {
 }
 
 /// Singleton registry that holds the currently-active editor proxy (weak).
+@MainActor
 final class EditorRegistry {
     static let shared = EditorRegistry()
     private init() {}

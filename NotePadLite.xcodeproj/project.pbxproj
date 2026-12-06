@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		EC7B757A2E9B6FC00078D47F /* NotePadLite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = NotePadLite.app; path = /Users/kanishkachoudhury/Code/NotePadLite/build/Debug/NotePadLite.app; sourceTree = "<absolute>"; };
+		ECC611542FAF4D9600D4BA12 /* NotePadLite.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = NotePadLite.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -46,6 +46,7 @@
 			isa = PBXGroup;
 			children = (
 				EC26718D2E7FDF0800808ADC /* NotePadLite */,
+				ECC611542FAF4D9600D4BA12 /* NotePadLite.app */,
 			);
 			sourceTree = "<group>";
 		};
@@ -71,7 +72,7 @@
 			packageProductDependencies = (
 			);
 			productName = NotePadLite;
-			productReference = EC7B757A2E9B6FC00078D47F /* NotePadLite.app */;
+			productReference = ECC611542FAF4D9600D4BA12 /* NotePadLite.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
